@@ -145,6 +145,10 @@ app.get("/docs", (req, resp) => {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>API Bem-Estar Animal - Documentação</title>
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css">
+  <style>
+    /* quebra o token em linhas e deixa espaço para os botões Copiar/Download */
+    .swagger-ui .highlight-code pre.microlight { white-space: pre-wrap !important; word-break: break-all; padding-right: 200px !important; }
+  </style>
 </head>
 <body>
   <div id="swagger-ui"></div>
