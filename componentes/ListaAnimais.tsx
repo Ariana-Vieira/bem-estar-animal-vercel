@@ -4,26 +4,13 @@ import { CustomSelect } from "./CustomSelect/CustomSelect"
 import { CustomButton } from "@/componentes/CustomButton/CustomButton";
 import style from "./CustomAnimalCard/CustomAnimalCard.module.css"
 import styleBtn from "@/componentes/CustomButton/CustomButton.module.css"
-import listaInicial from "@/data/animais.json"
+import { opcoesDosFiltros, useAnimaisSite, type AnimalSite } from "@/app/lib/animais"
 import { CustomTitle } from "./CustomTitle/CustomTitle";
 import { CustomAlert } from "./CustomAlert/CustomAlert";
 
 
-type Animal = {
-    nome: string
-    imagem: string
-    especie: string
-    sexo: string
-    porte: string
-    idade: string
-    peso: string
-    raca: string
-    vacinacao: boolean
-    ambiente: string
-    exercicio: string
-    experiencia: string
-    personalidade: string
-}
+// Os animais vêm do banco (ver app/lib/animais.ts)
+type Animal = AnimalSite
 
 type QuizRespostas = {
     especie: string
@@ -76,7 +63,11 @@ export const ListaAnimais = ({ onLimparQuiz }: { onLimparQuiz?: () => void }) =>
     const [alert, setAlert] = useState<IAlert>();
 
 
-    const animais = listaInicial as Animal[]
+    // Animais cadastrados no banco; as opções dos filtros saem deles
+    const { animais: dados, erro } = useAnimaisSite()
+    const carregado = dados !== null
+    const animais = useMemo(() => dados ?? [], [dados])
+    const opcoes = useMemo(() => opcoesDosFiltros(animais), [animais])
 
     
     const [textoBusca, setTextoBusca] = useState('')
@@ -144,7 +135,7 @@ export const ListaAnimais = ({ onLimparQuiz }: { onLimparQuiz?: () => void }) =>
 // PARA o ALERT
     useEffect(() => {
     // Só dispara o alerta se o usuário tiver respostas E a lista de recomendados estiver vazia
-        if (quizRespostas && animaisRecomendados.length === 0) {
+        if (carregado && quizRespostas && animaisRecomendados.length === 0) {
             setAlert({
                 show: true,
                 message: "Nenhum animal encontrado para o seu perfil. Confira todos abaixo!",
@@ -154,7 +145,7 @@ export const ListaAnimais = ({ onLimparQuiz }: { onLimparQuiz?: () => void }) =>
             // Se a lista tiver animais ou o quiz for limpo, esconde o alerta de "nenhum encontrado"
             setAlert(prev => prev?.variant === "warning" ? { ...prev, show: false } : prev);
         }
-    }, [quizRespostas, animaisRecomendados]); // Roda sempre que o quiz ou os recomendados mudarem
+    }, [carregado, quizRespostas, animaisRecomendados]); // Roda sempre que o quiz ou os recomendados mudarem
 
 
 
@@ -254,10 +245,7 @@ export const ListaAnimais = ({ onLimparQuiz }: { onLimparQuiz?: () => void }) =>
                         especie: v,
                         porte: v === "gato" ? "" : p.porte,
                     }))}
-                    options={[
-                        { label: "Gato", value: "gato", icone: "🐱" },
-                        { label: "Cachorro", value: "cachorro", icone: "🐶" }
-                    ]}
+                    options={opcoes.especie}
                 />
 
                 <CustomSelect
@@ -266,25 +254,18 @@ export const ListaAnimais = ({ onLimparQuiz }: { onLimparQuiz?: () => void }) =>
                     icone="⚥"
                     value={filtros.sexo}
                     onChange={(v) => setFiltros(p => ({ ...p, sexo: v }))}
-                    options={[
-                        { label: "Macho", value: "macho", icone: "♂" },
-                        { label: "Fêmea", value: "femea", icone: "♀" }
-                    ]}
+                    options={opcoes.sexo}
                 />
 
                 {/* Porte só faz sentido para cachorro */}
-                {filtros.especie !== "gato" && (
+                {filtros.especie !== "gato" && opcoes.porte.length > 0 && (
                     <CustomSelect
                         id="filtroPorte"
                         placeholder="Porte"
                         icone="📏"
                         value={filtros.porte}
                         onChange={(v) => setFiltros(p => ({ ...p, porte: v }))}
-                        options={[
-                            { label: "Pequeno", value: "pequeno" },
-                            { label: "Médio", value: "medio" },
-                            { label: "Grande", value: "grande" }
-                        ]}
+                        options={opcoes.porte}
                     />
                 )}
 
@@ -294,10 +275,7 @@ export const ListaAnimais = ({ onLimparQuiz }: { onLimparQuiz?: () => void }) =>
                     icone="😊"
                     value={filtros.personalidade}
                     onChange={(v) => setFiltros(p => ({ ...p, personalidade: v }))}
-                    options={[
-                        { label: "Calmo", value: "calmo", icone: "😌" },
-                        { label: "Brincalhão", value: "ativo", icone: "🎾" }
-                    ]}
+                    options={opcoes.personalidade}
                 />
 
                 <CustomSelect
@@ -306,19 +284,17 @@ export const ListaAnimais = ({ onLimparQuiz }: { onLimparQuiz?: () => void }) =>
                     icone="🎂"
                     value={filtros.idade}
                     onChange={(v) => setFiltros(p => ({ ...p, idade: v }))}
-                    options={[
-                        { label: "Menor que 03 meses", value: "menor que 03 meses" },
-                        { label: "03 meses a 05 meses", value: "3 meses a 05 meses" },
-                        { label: "06 meses a 07 anos", value: "06 meses a 07 anos" },
-                        { label: "Acima de 07 anos", value: "acima de 07 anos" }
-                    ]}
+                    options={opcoes.idade}
                 />
             </div>
 
             {/* LISTA COMPLETA */}
             <section className={style.cards}>
-                {animaisFiltrados.length === 0 ? (
-                    
+                {!carregado ? (
+                    <p>Carregando animais...</p>
+                ) : erro ? (
+                    <p>Não foi possível carregar os animais agora. Tente novamente em instantes.</p>
+                ) : animaisFiltrados.length === 0 ? (
                     <p>Nenhum animal encontrado!</p>
                 ) : (
                     animaisFiltrados.map((animal, index) => (

@@ -6,7 +6,7 @@ import { CustomAcessibilidade } from "@/componentes/CustomAcessibilidade/CustomA
 import { CustomNavBar } from "@/componentes/CustomNavBar/CustomNavBar";
 import { CustomFooter } from "@/componentes/CustomFooter/CustomFooter";
 import style from "./page.module.css";
-import animais from "@/data/animais.json";
+import { useAnimaisSite } from "@/app/lib/animais";
 import { CustomButton } from "@/componentes/CustomButton/CustomButton";
 import { CustomSection } from "@/componentes/CustomSection/CustomSection";
 import { CustomTitle } from "@/componentes/CustomTitle/CustomTitle";
@@ -25,17 +25,31 @@ export default function DetalhesPage({ params }: { params: Promise<{ nome: strin
     const [menuAberto, setMenuAberto] = useState(false);
     const [imagemPrincipalIndex, setImagemPrincipalIndex] = useState(0);
 
-    const animal = animais.find(a => a.nome.toLowerCase() === nome.toLowerCase());
+    // Animais cadastrados no banco (ver app/lib/animais.ts)
+    const { animais, erro } = useAnimaisSite();
+    const animal = animais?.find(a => a.nome.toLowerCase() === nome.toLowerCase());
 
     if (!animal) {
+        const carregando = animais === null;
         return (
             <>
                 <CustomAcessibilidade />
                 <CustomHeader />
                 <CustomNavBar isMenuOpen={menuAberto} onOpenMenu={() => setMenuAberto(true)} />
                 <main style={{ padding: "4rem 2rem", textAlign: "center" }}>
-                    <h1>Animal não encontrado</h1>
-                    <p>Não encontramos nenhum animal com esse nome.</p>
+                    {carregando ? (
+                        <h1>Carregando...</h1>
+                    ) : erro ? (
+                        <>
+                            <h1>Não foi possível carregar o animal</h1>
+                            <p>O servidor não respondeu. Tente novamente em instantes.</p>
+                        </>
+                    ) : (
+                        <>
+                            <h1>Animal não encontrado</h1>
+                            <p>Não encontramos nenhum animal com esse nome.</p>
+                        </>
+                    )}
                     <CustomButton label="Ver todos os animais" className={style.btnConhecer} onClick={() => router.push('/meetinpet')}></CustomButton>
                 </main>
                 <CustomFooter />

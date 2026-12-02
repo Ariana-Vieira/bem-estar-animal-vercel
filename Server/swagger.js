@@ -94,6 +94,9 @@ module.exports = {
         "/qtd": {
             get: { tags: ["Animais"], summary: "Quantidade de animais cadastrados", responses: { 200: ok("{ qtd: número }"), 500: erroServidor } }
         },
+        "/adocao/animais": {
+            get: { tags: ["Animais"], summary: "Animais disponíveis para adoção, com fotos, vacinas, prontuários e adestramento (usada no Meetin'Pet)", responses: { 200: ok("Lista de animais"), 500: erroServidor } }
+        },
         "/INSERT": {
             post: {
                 tags: ["Animais"], summary: "Cadastra um animal (com até 3 fotos)",

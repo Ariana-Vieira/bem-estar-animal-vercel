@@ -1332,6 +1332,10 @@ app.delete("/banners/:id", async (req, resp) => {
 // RACAO_*, criadas por estruturabanco/CRIAR_RACAO.sql).
 app.use("/racao", require("./rotasRacao")({ conectar, sql, upload, salvarFoto }));
 
+//========== ANIMAIS PARA O SITE (Meetin'Pet) =============================
+// Lista de animais disponíveis, no formato das telas públicas: ver rotasAdocao.js
+app.use("/adocao", require("./rotasAdocao")({ conectar, sql }));
+
 //========== NOTICIAS =====================================================
 // Mesmo esquema dos banners: dados em FormData, imagem no campo "imagem" (vai
 // para o Vercel Blob pela salvarFoto) e, na tabela NOTICIA (criada por

@@ -87,6 +87,7 @@ Em produção, o front-end usa a API hospedada na Vercel, pelo endereço definid
 |---|---|---|
 | GET | `/animais` | Lista os animais |
 | GET | `/animais/:id` | Busca um animal |
+| GET | `/adocao/animais` | Lista os animais disponíveis para adoção (usada no Meetin'Pet) |
 | POST | `/INSERT` | Cadastra um animal (com fotos) |
 | PUT | `/animais/:id` | Atualiza um animal |
 | DELETE | `/animais/:id` | Remove um animal |

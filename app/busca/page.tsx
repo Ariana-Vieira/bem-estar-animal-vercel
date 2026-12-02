@@ -2,7 +2,18 @@ import type { Metadata } from 'next'
 import { CustomPaginaServico } from '@/componentes/CustomPaginaServico/CustomPaginaServico'
 import { CartoesLink, Texto } from '@/componentes/CustomPaginaServico/CustomConteudoServico'
 import { paginas } from '@/data/paginas'
-import animais from '@/data/animais.json'
+
+// Animais cadastrados no banco (ver Server/rotasAdocao.js). Se o servidor não responder,
+// a busca continua achando as páginas e apenas não lista animais.
+async function buscarAnimais(): Promise<{ nome: string; raca: string; especie: string }[]> {
+    const api = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3010'
+    try {
+        const resposta = await fetch(`${api}/adocao/animais`, { cache: 'no-store', signal: AbortSignal.timeout(10000) })
+        return resposta.ok ? await resposta.json() : []
+    } catch {
+        return []
+    }
+}
 
 export const metadata: Metadata = { title: 'Busca | Bem-Estar Animal' }
 
@@ -34,6 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         contemTodas(`${pagina.titulo} ${pagina.descricao} ${pagina.palavras}`, palavras)
     )
 
+    const animais = termo === '' ? [] : await buscarAnimais()
     const animaisAchados = termo === '' ? [] : animais.filter(animal =>
         contemTodas(`${animal.nome} ${animal.raca} ${animal.especie}`, palavras)
     )
