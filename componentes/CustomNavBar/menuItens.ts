@@ -90,13 +90,23 @@ export const categoriasAdmin: MenuCategoria[] = [
             { rotulo: 'Cadastro de Notícias', href: '/Admin/cadastro-noticias' },
         ],
     },
-    { rotulo: 'Lista de Animais', href: '/Admin/lista-animais' },
-    { rotulo: 'Lista de Vacinas', href: '/Admin/lista-vacinas' },
-    { rotulo: 'Lista de Banners', href: '/Admin/lista-banners' },
-    { rotulo: 'Lista de Notícias', href: '/Admin/lista-noticias' },
+    {
+        rotulo: 'Listas',
+        itens: [
+            { rotulo: 'Lista de Animais', href: '/Admin/lista-animais' },
+            { rotulo: 'Lista de Vacinas', href: '/Admin/lista-vacinas' },
+            { rotulo: 'Lista de Banners', href: '/Admin/lista-banners' },
+            { rotulo: 'Lista de Notícias', href: '/Admin/lista-noticias' },
+        ],
+    },
     { rotulo: 'Saída de Animais', href: '/Admin/saida-animais' },
-    { rotulo: 'Adotantes', href: '/Admin/adotantes' },
-    { rotulo: 'Adestradores', href: '/Admin/adestradores' },
+    {
+        rotulo: 'Pessoas',
+        itens: [
+            { rotulo: 'Adotantes', href: '/Admin/adotantes' },
+            { rotulo: 'Adestradores', href: '/Admin/adestradores' },
+        ],
+    },
     { rotulo: 'Banco de Ração', href: '/AdminRacao/DashboardAdmin' },
     {
         rotulo: 'Solicitações',
