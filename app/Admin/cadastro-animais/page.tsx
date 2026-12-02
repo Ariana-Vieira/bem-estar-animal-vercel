@@ -9,10 +9,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import type { Vacina } from "@/app/Admin/types/vacina";
 import { urlFoto } from "@/app/Admin/utils/urlFoto";
-
-// Endereço do servidor (API): na Vercel vem de NEXT_PUBLIC_API_URL
-const API = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010");
 import { reduzirFoto } from "@/app/Admin/utils/reduzirFoto";
+import { fetchAutenticado } from "@/app/lib/auth";
 
 
 //=============================================
@@ -198,7 +196,7 @@ function CadastroAnimaisConteudo() {
     async function carregarAnimal() {
       try {
         // Busca o animal no servidor Express (SQL Server)
-        const response = await fetch(`${API}/animais/${animalId}`);
+        const response = await fetch(`http://localhost:3010/animais/${animalId}`);
 
         if (!response.ok) {
           return;
@@ -379,11 +377,11 @@ function CadastroAnimaisConteudo() {
                 //=== *( PROFESSOR)
                 // fazer url para mandar para api
                 const url = modoEdicao
-                  ? `${API}/animais/${animalId}`
-                  : `${API}/INSERT`;
+                  ? `http://localhost:3010/animais/${animalId}`
+                  : "http://localhost:3010/INSERT";
 
 
-                const response = await fetch(url, {
+                const response = await fetchAutenticado(url, {
                  // method: modoEdicao ? "PUT" : "POST",
                   method: modoEdicao ? "PUT" : "POST",
 

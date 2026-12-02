@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { urlFoto } from "@/app/Admin/utils/urlFoto";
 import type { Banner } from "@/app/Admin/types/banner";
+import { fetchAutenticado } from "@/app/lib/auth";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010";
 
@@ -97,7 +98,7 @@ export default function ListaBanners() {
 
   async function alternarAtivo(banner: Banner) {
     try {
-      const response = await fetch(`${API}/banners/${banner.id}/ativo`, {
+      const response = await fetchAutenticado(`${API}/banners/${banner.id}/ativo`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ativo: !banner.ativo }),
@@ -119,7 +120,7 @@ export default function ListaBanners() {
     }
 
     try {
-      const response = await fetch(`${API}/banners/${banner.id}`, {
+      const response = await fetchAutenticado(`${API}/banners/${banner.id}`, {
         method: "DELETE",
       });
 

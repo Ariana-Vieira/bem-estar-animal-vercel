@@ -16,6 +16,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import type { Vacina } from "@/app/Admin/types/vacina";
+import { fetchAutenticado } from "@/app/lib/auth";
 
 
 const vacinaSchema = Yup.object({
@@ -108,7 +109,7 @@ function CadastroVacinaPageConteudo() {
 
   //===== Mudanças
 
-  const url = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010");
+  const url = "http://localhost:3010";
 
   // Função antiga de teste (addVacina) foi removida daqui: ela
   // chamava uma rota "/addVacina" (maiúsculo) que não existe no servidor e
@@ -279,7 +280,7 @@ function CadastroVacinaPageConteudo() {
                 const caminho = modoEdicao ? `${url}/vacinas/${vacinaId}` : url + "/addvacina";
 
 
-                const response = await fetch(caminho, {
+                const response = await fetchAutenticado(caminho, {
                   method: modoEdicao ? "PUT" : "POST",
                   // TIREI ESTA PARA DEFIDO DO FORMDATA
                   headers: {

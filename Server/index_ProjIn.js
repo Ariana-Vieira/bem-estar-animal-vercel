@@ -9,6 +9,7 @@
 const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
+const { gerarToken, autenticarJWT } = require('./autenticacao');
 let app = express();
 let bodyParser = require('body-parser');
 let methodOvirride = require('method-override');
@@ -149,7 +150,7 @@ app.get("/docs", (req, resp) => {
   <div id="swagger-ui"></div>
   <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
   <script>
-    SwaggerUIBundle({ url: "/docs/swagger.json", dom_id: "#swagger-ui" });
+    SwaggerUIBundle({ url: "/docs/swagger.json", dom_id: "#swagger-ui", persistAuthorization: true });
   </script>
 </body>
 </html>`);
@@ -287,7 +288,7 @@ app.get('/', async (req, res) => {
 
 //========== CADASTRO DE ANIMAIS ========================
 // INSERT
-app.post("/INSERT", upload.array("fotos", 3), async (req, res) => {
+app.post("/INSERT", autenticarJWT, upload.array("fotos", 3), async (req, res) => {
     const {
         id,
         nome,
@@ -410,7 +411,7 @@ app.post("/INSERT", upload.array("fotos", 3), async (req, res) => {
 // Insere cabeçalho (VACINA) + detalhe (LOTE_VACINA).
 // Fabricante e fornecedor são buscados pelo nome e criados se não existirem.
 // Pré-requisito: rodar estruturabanco/AJUSTE_VACINA.sql antes do primeiro uso.
-app.post("/addvacina", async (req, resp) => {
+app.post("/addvacina", autenticarJWT, async (req, resp) => {
     try {
         // FAZER UM OBJETO PARA RECEBER OS REQ
         const {
@@ -611,7 +612,7 @@ app.get("/animais/:id", async (req, resp) => {
 //========== ANIMAL: ALTERAR (UPDATE) ====================================
 // Mesmo formulário do cadastro (FormData + multer). Se vierem fotos novas,
 // elas SUBSTITUEM as antigas; se não vier nenhuma, as fotos continuam.
-app.put("/animais/:id", upload.array("fotos", 3), async (req, resp) => {
+app.put("/animais/:id", autenticarJWT, upload.array("fotos", 3), async (req, resp) => {
     try {
         const id = parseInt(req.params.id);
         const { nome, rg, tipo, porte, raca, idade, faixaIdade, sexo, status, fotoPrincipal } = req.body;
@@ -674,7 +675,7 @@ app.put("/animais/:id", upload.array("fotos", 3), async (req, resp) => {
 // A FOTO depende do animal, então apaga primeiro as fotos e depois o animal.
 // Se o animal já tem prontuário/adoção/etc., o banco recusa (erro 547) e
 // devolvemos 409 explicando.
-app.delete("/animais/:id", async (req, resp) => {
+app.delete("/animais/:id", autenticarJWT, async (req, resp) => {
     const id = parseInt(req.params.id);
     const cn = await conectar();
     const tr = new sql.Transaction(cn);
@@ -716,7 +717,7 @@ async function achaOuCria(cn, tabela, colunaId, nome) {
     return criou.recordset[0].id;
 }
 
-app.put("/vacinas/:id", async (req, resp) => {
+app.put("/vacinas/:id", autenticarJWT, async (req, resp) => {
     try {
         const id = parseInt(req.params.id);
         const {
@@ -816,7 +817,7 @@ app.put("/vacinas/:id", async (req, resp) => {
 //========== VACINA: EXCLUIR (DELETE) ====================================
 // Apaga os lotes da vacina e depois a vacina. Se algum lote já foi usado em
 // uma vacinação (VACINA_APLICADA), o banco recusa e devolvemos 409.
-app.delete("/vacinas/:id", async (req, resp) => {
+app.delete("/vacinas/:id", autenticarJWT, async (req, resp) => {
     const id = parseInt(req.params.id);
     const cn = await conectar();
     const tr = new sql.Transaction(cn);
@@ -844,7 +845,7 @@ app.delete("/vacinas/:id", async (req, resp) => {
 
 
 // DELETE
-app.delete('/usuarios/:id', async (req, res) => {
+app.delete('/usuarios/:id', autenticarJWT, async (req, res) => {
 
     try {
 
@@ -894,7 +895,7 @@ app.delete('/usuarios/:id', async (req, res) => {
 
 
 // ALTERAR
-app.put('/usuarios/:id', async (req, res) => {
+app.put('/usuarios/:id', autenticarJWT, async (req, res) => {
 
     // testa a os dados indo -----------
 
@@ -1019,11 +1020,15 @@ app.post('/login', async (req, res) => {
                 WHERE up.id_usuario = @id
             `);
 
+        // token JWT: o site/Swagger envia depois em "Authorization: Bearer <token>"
+        const token = gerarToken({ id: usuario.id_usuario, email: usuario.email });
+
         res.json({
             id_usuario: usuario.id_usuario,
             nome: usuario.nome,
             email: usuario.email,
-            permissoes: permissoes.recordset
+            permissoes: permissoes.recordset,
+            token
         });
 
     } catch (erro) {
@@ -1032,8 +1037,21 @@ app.post('/login', async (req, res) => {
     }
 });
 
+// ========== LISTA DE USUÁRIOS (protegida por JWT) =============
+app.get('/usuarios', autenticarJWT, async (req, res) => {
+    try {
+        const cn = await conectar();
+        const resultado = await cn.request().query(
+            "SELECT id_usuario, nome, email, telefone, status FROM USUARIO ORDER BY id_usuario");
+        res.json(resultado.recordset);
+    } catch (erro) {
+        console.error('Erro ao listar usuários:', erro);
+        res.status(500).json({ erro: 'Erro interno no servidor' });
+    }
+});
+
 // ========== PERMISSÕES DO USUÁRIO =============
-app.get('/usuarios/:id/permissoes', async (req, res) => {
+app.get('/usuarios/:id/permissoes', autenticarJWT, async (req, res) => {
     try {
         const id = parseInt(req.params.id);
         const cn = await conectar();
@@ -1226,7 +1244,7 @@ app.get("/banners/:id", async (req, resp) => {
 });
 
 // ----- CADASTRAR -----
-app.post("/banners", upload.single("imagem"), async (req, resp) => {
+app.post("/banners", autenticarJWT, upload.single("imagem"), async (req, resp) => {
     try {
         const { erro, dados } = lerBanner(req.body);
         if (erro) return resp.status(400).json({ erro });
@@ -1253,7 +1271,7 @@ app.post("/banners", upload.single("imagem"), async (req, resp) => {
 // ----- ALTERAR -----
 // Imagem nova substitui a antiga; "removerImagem=true" tira a imagem; sem nenhuma
 // das duas, a imagem continua como está.
-app.put("/banners/:id", upload.single("imagem"), async (req, resp) => {
+app.put("/banners/:id", autenticarJWT, upload.single("imagem"), async (req, resp) => {
     try {
         const id = parseInt(req.params.id);
         if (!Number.isInteger(id)) return resp.status(400).json({ erro: "Banner inválido" });
@@ -1293,7 +1311,7 @@ app.put("/banners/:id", upload.single("imagem"), async (req, resp) => {
 });
 
 // ----- LIGAR / DESLIGAR (usado pelo botão da lista) -----
-app.put("/banners/:id/ativo", async (req, resp) => {
+app.put("/banners/:id/ativo", autenticarJWT, async (req, resp) => {
     try {
         const id = parseInt(req.params.id);
         if (!Number.isInteger(id)) return resp.status(400).json({ erro: "Banner inválido" });
@@ -1311,7 +1329,7 @@ app.put("/banners/:id/ativo", async (req, resp) => {
 });
 
 // ----- EXCLUIR -----
-app.delete("/banners/:id", async (req, resp) => {
+app.delete("/banners/:id", autenticarJWT, async (req, resp) => {
     try {
         const id = parseInt(req.params.id);
         if (!Number.isInteger(id)) return resp.status(400).json({ erro: "Banner inválido" });
@@ -1420,7 +1438,7 @@ app.get("/noticias/:id", async (req, resp) => {
 });
 
 // ----- CADASTRAR -----
-app.post("/noticias", upload.single("imagem"), async (req, resp) => {
+app.post("/noticias", autenticarJWT, upload.single("imagem"), async (req, resp) => {
     try {
         const { erro, dados } = lerNoticia(req.body);
         if (erro) return resp.status(400).json({ erro });
@@ -1447,7 +1465,7 @@ app.post("/noticias", upload.single("imagem"), async (req, resp) => {
 // ----- ALTERAR -----
 // Imagem nova substitui a antiga; "removerImagem=true" tira a imagem; sem nenhuma
 // das duas, a imagem continua como está.
-app.put("/noticias/:id", upload.single("imagem"), async (req, resp) => {
+app.put("/noticias/:id", autenticarJWT, upload.single("imagem"), async (req, resp) => {
     try {
         const id = parseInt(req.params.id);
         if (!Number.isInteger(id)) return resp.status(400).json({ erro: "Notícia inválida" });
@@ -1486,7 +1504,7 @@ app.put("/noticias/:id", upload.single("imagem"), async (req, resp) => {
 });
 
 // ----- LIGAR / DESLIGAR (usado pelo botão da lista) -----
-app.put("/noticias/:id/ativo", async (req, resp) => {
+app.put("/noticias/:id/ativo", autenticarJWT, async (req, resp) => {
     try {
         const id = parseInt(req.params.id);
         if (!Number.isInteger(id)) return resp.status(400).json({ erro: "Notícia inválida" });
@@ -1504,7 +1522,7 @@ app.put("/noticias/:id/ativo", async (req, resp) => {
 });
 
 // ----- EXCLUIR -----
-app.delete("/noticias/:id", async (req, resp) => {
+app.delete("/noticias/:id", autenticarJWT, async (req, resp) => {
     try {
         const id = parseInt(req.params.id);
         if (!Number.isInteger(id)) return resp.status(400).json({ erro: "Notícia inválida" });

@@ -24,6 +24,7 @@ import {
 
 import { Vacina }
   from "@/app/Admin/types/vacina";
+import { fetchAutenticado } from "@/app/lib/auth";
 
 
 // O banco guarda códigos SEM acento (cao, Antirrabica, geladeira1...) para
@@ -206,8 +207,8 @@ export default function ListaVacinas() {
 
       // DELETE /vacinas/:id no servidor Express
       const response =
-        await fetch(
-          `${url}/vacinas/${id}`,
+        await fetchAutenticado(
+          `http://localhost:3010/vacinas/${id}`,
           {
             method: "DELETE",
           }
@@ -298,7 +299,7 @@ export default function ListaVacinas() {
 
   // *(ALUNA) Mesmo servidor/porta usado pelo cadastro de animais - é o
   // Express (Server/index_ProjIn.js) que conversa com o SQL Server.
-  const url: string = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010");
+  const url: string = "http://localhost:3010";
 
   //===================== QUANTIDADE DE VACINAS ================
   async function totalVacina(url: string) {

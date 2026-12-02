@@ -106,10 +106,15 @@ Em produção, o front-end usa a API hospedada na Vercel, pelo endereço definid
 | PUT | `/noticias/:id` | Atualiza uma notícia |
 | PUT | `/noticias/:id/ativo` | Liga ou desliga uma notícia |
 | DELETE | `/noticias/:id` | Remove uma notícia |
+| GET | `/usuarios` | Lista os usuários (requer token) |
 | POST | `/usuarios` | Cadastra um usuário |
 | PUT | `/usuarios/:id` | Atualiza um usuário |
 | DELETE | `/usuarios/:id` | Remove um usuário |
-| POST | `/login` | Login |
+| POST | `/login` | Login (devolve o token JWT) |
+
+## 🔐 Autenticação (JWT)
+
+O login (`POST /login`) devolve um token JWT. As rotas de cadastro, edição e exclusão (POST, PUT e DELETE, exceto login e cadastro de usuário) e as rotas de usuário exigem o cabeçalho `Authorization: Bearer <token>`. As consultas (GET) de animais, vacinas, banners e notícias continuam abertas. No Swagger, use o botão **Authorize** para informar o token. A chave de assinatura fica na variável de ambiente `JWT_SECRET`.
 
 A lista completa, com os campos de cada rota e a opção de testar, está na documentação Swagger: https://bem-estar-animal-api.vercel.app/docs
 

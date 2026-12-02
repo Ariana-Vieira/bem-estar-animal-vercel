@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { urlFoto } from "@/app/Admin/utils/urlFoto";
 import type { Noticia } from "@/app/Admin/types/noticia";
+import { fetchAutenticado } from "@/app/lib/auth";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010";
 
@@ -85,7 +86,7 @@ export default function ListaNoticias() {
 
   async function alternarAtivo(noticia: Noticia) {
     try {
-      const response = await fetch(`${API}/noticias/${noticia.id}/ativo`, {
+      const response = await fetchAutenticado(`${API}/noticias/${noticia.id}/ativo`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ativo: !noticia.ativo }),
@@ -107,7 +108,7 @@ export default function ListaNoticias() {
     }
 
     try {
-      const response = await fetch(`${API}/noticias/${noticia.id}`, {
+      const response = await fetchAutenticado(`${API}/noticias/${noticia.id}`, {
         method: "DELETE",
       });
 

@@ -20,6 +20,7 @@ import { Suspense, useEffect, useState } from "react";
 import { reduzirFoto } from "@/app/Admin/utils/reduzirFoto";
 import { urlFoto } from "@/app/Admin/utils/urlFoto";
 import type { Noticia } from "@/app/Admin/types/noticia";
+import { fetchAutenticado } from "@/app/lib/auth";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010";
 
@@ -189,7 +190,7 @@ function CadastroNoticiaPageConteudo() {
                 ? `${API}/noticias/${noticiaId}`
                 : `${API}/noticias`;
 
-              const response = await fetch(caminho, {
+              const response = await fetchAutenticado(caminho, {
                 method: modoEdicao ? "PUT" : "POST",
                 // sem "Content-Type": o navegador monta sozinho (FormData)
                 body: formData,

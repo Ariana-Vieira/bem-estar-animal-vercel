@@ -66,6 +66,11 @@ const camposUsuario = {
     cpf_cnpj: texto, tipo_pessoa: { ...texto, example: "F" }, data_nasc: data
 };
 
+// rotas protegidas por JWT: aparecem com cadeado no Swagger
+const protegida = { security: [{ bearerAuth: [] }] };
+const semToken = { description: "Não autorizado: token não enviado" };
+const tokenInvalido = { description: "Token inválido ou expirado" };
+
 const ativoNoCorpo = corpoJson({ ativo: { type: "boolean" } }, ["ativo"]);
 
 // ---- a descrição completa ----
@@ -82,6 +87,11 @@ module.exports = {
         { url: "https://bem-estar-animal-api.vercel.app", description: "Produção (Vercel)" },
         { url: "http://localhost:3010", description: "Local" }
     ],
+    components: {
+        securitySchemes: {
+            bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT", description: "Token recebido em POST /login" }
+        }
+    },
     tags: [
         { name: "Animais" }, { name: "Vacinas" }, { name: "Banners" },
         { name: "Notícias" }, { name: "Usuários" }
@@ -190,12 +200,13 @@ module.exports = {
         // ---------- USUÁRIOS ----------
         "/login": {
             post: {
-                tags: ["Usuários"], summary: "Login do usuário",
+                tags: ["Usuários"], summary: "Login do usuário (devolve o token JWT)",
                 requestBody: corpoJson({ email: { ...texto, format: "email" }, senha: texto }, ["email", "senha"]),
-                responses: { 200: ok("Dados do usuário e suas permissões"), 400: ok("E-mail e senha são obrigatórios"), 401: ok("E-mail ou senha incorretos"), 500: erroServidor }
+                responses: { 200: ok("Dados do usuário, permissões e o campo token (JWT)"), 400: ok("E-mail e senha são obrigatórios"), 401: ok("E-mail ou senha incorretos"), 500: erroServidor }
             }
         },
         "/usuarios": {
+            get: { tags: ["Usuários"], summary: "Lista os usuários (protegida por JWT)", ...protegida, responses: { 200: ok("Lista de usuários"), 401: semToken, 403: tokenInvalido, 500: erroServidor } },
             post: {
                 tags: ["Usuários"], summary: "Cadastra um usuário (a senha é guardada com hash)",
                 requestBody: corpoJson(camposUsuario, ["nome", "email", "senha"]),
@@ -204,14 +215,32 @@ module.exports = {
         },
         "/usuarios/{id}": {
             put: {
-                tags: ["Usuários"], summary: "Atualiza um usuário", parameters: [idNaUrl("do usuário")],
+                tags: ["Usuários"], summary: "Atualiza um usuário (protegida por JWT)", ...protegida, parameters: [idNaUrl("do usuário")],
                 requestBody: corpoJson({ ...camposUsuario, status: { ...texto, example: "A" } }),
-                responses: { 200: ok("Usuário atualizado"), 404: naoEncontrado, 500: erroServidor }
+                responses: { 200: ok("Usuário atualizado"), 401: semToken, 403: tokenInvalido, 404: naoEncontrado, 500: erroServidor }
             },
-            delete: { tags: ["Usuários"], summary: "Remove um usuário", parameters: [idNaUrl("do usuário")], responses: { 200: ok("Usuário removido"), 404: naoEncontrado, 500: erroServidor } }
+            delete: { tags: ["Usuários"], summary: "Remove um usuário (protegida por JWT)", ...protegida, parameters: [idNaUrl("do usuário")], responses: { 200: ok("Usuário removido"), 401: semToken, 403: tokenInvalido, 404: naoEncontrado, 500: erroServidor } }
         },
         "/usuarios/{id}/permissoes": {
-            get: { tags: ["Usuários"], summary: "Permissões do usuário", parameters: [idNaUrl("do usuário")], responses: { 200: ok("Lista de permissões"), 500: erroServidor } }
+            get: { tags: ["Usuários"], summary: "Permissões do usuário (protegida por JWT)", ...protegida, parameters: [idNaUrl("do usuário")], responses: { 200: ok("Lista de permissões"), 401: semToken, 403: tokenInvalido, 500: erroServidor } }
         }
     }
 };
+
+
+// ---- rotas de cadastro, edição e exclusão: protegidas por JWT (cadeado no Swagger) ----
+// Só ficam abertas as rotas de consulta (GET), o login e o cadastro de novo usuário.
+const protegidas = [
+    ["/INSERT", "post"], ["/addvacina", "post"],
+    ["/animais/{id}", "put"], ["/animais/{id}", "delete"],
+    ["/vacinas/{id}", "put"], ["/vacinas/{id}", "delete"],
+    ["/banners", "post"], ["/banners/{id}", "put"], ["/banners/{id}/ativo", "put"], ["/banners/{id}", "delete"],
+    ["/noticias", "post"], ["/noticias/{id}", "put"], ["/noticias/{id}/ativo", "put"], ["/noticias/{id}", "delete"]
+];
+for (const [caminho, metodo] of protegidas) {
+    const operacao = module.exports.paths[caminho] && module.exports.paths[caminho][metodo];
+    if (!operacao) continue;
+    operacao.security = [{ bearerAuth: [] }];
+    operacao.summary += " (protegida por JWT)";
+    operacao.responses = { ...operacao.responses, 401: semToken, 403: tokenInvalido };
+}

@@ -7,6 +7,7 @@ import { Animal } from "@/app/Admin/types/animal";
 import { useRouter } from "next/navigation";
 import { urlFoto } from "@/app/Admin/utils/urlFoto";
 import { useEffect, useState } from "react";
+import { fetchAutenticado } from "@/app/lib/auth";
 
 
 export default function ListaAnimais() {
@@ -28,7 +29,7 @@ export default function ListaAnimais() {
   // ======================= Mudança 
   // 1º Passo 
   const [qtd, setQtd] = useState(0);
-  const servidor: String = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010");
+  const servidor: String = "http://localhost:3010";
   //CRIAR UMA FUNÇÃO PARA CARREGAR O QUANTIDADE DE ANIMAIS
   async function qtdAnimal() {
     try {
@@ -45,7 +46,7 @@ export default function ListaAnimais() {
   }
 
   //=======================CARREGAR ANIMAIS 
- const servidorImg:string  =(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3010");
+ const servidorImg:string  ="http://localhost:3010";
   async function carregarAn() {
     try {
       const url: string = servidor + "/animais";
@@ -255,7 +256,7 @@ export default function ListaAnimais() {
     }
 
     try {
-      const response = await fetch(`${servidor}/animais/${animal.id}`, {
+      const response = await fetchAutenticado(`${servidor}/animais/${animal.id}`, {
         method: "DELETE",
       });
 
