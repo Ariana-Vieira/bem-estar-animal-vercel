@@ -46,7 +46,7 @@ export const categoriasMenu: MenuCategoria[] = [
             { rotulo: 'Perdi Meu Pet', href: '/adote' },
             { rotulo: 'Encontrei um Pet', href: '/registro-pet-encontrado' },
             { rotulo: 'Mapa Interativo da Região', href: '/mapa' },
-            { rotulo: 'Gerenciamento de Pets', href: '#' },
+            { rotulo: 'Gerenciamento de Pets', href: '/login' },
         ],
     },
     {
