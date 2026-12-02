@@ -17,7 +17,7 @@ export default function DetalhesPetAdm() {
 
   // 12 Pets Reais - Animais "Encontrados" estão com nome vazio ("")
   const dadosPets: Record<string, { nome: string; especie: string; raca: string; status: string; idade: string; sexo: string; porte: string; cor: string; local: string; obs: string; foto: string }> = {
-    'theo': { nome: 'THEO', especie: 'Gato', raca: 'SRD', status: 'Perdido', idade: '2 anos', sexo: 'Macho', porte: 'Médio', cor: 'Cinza Listrado', local: 'Parque Bela Vista', obs: 'Theo sumiu na noite de terça 05/05/2026. Ele é dócil e possui coleira de identificação.', foto: '/assets/theo.jpg' },
+    'theo': { nome: 'THEO', especie: 'Gato', raca: 'SRD', status: 'Perdido', idade: '2 anos', sexo: 'Macho', porte: 'Médio', cor: 'Cinza Listrado', local: 'Parque Bela Vista', obs: 'Theo sumiu na noite de terça 05/05/2026. Ele é dócil e possui coleira de identificação.', foto: '/assets/Theo.jpg' },
     'gato-laranja': { nome: '', especie: 'Gato', raca: 'SRD', status: 'Encontrado', idade: 'Aprox. 1 ano', sexo: 'Macho', porte: 'Pequeno', cor: 'Laranja', local: 'Centro', obs: 'Encontrado com uma coleira azul sem identificação.', foto: '/assets/laranjinha.jpg' },
     'caramelo': { nome: 'CARAMELO', especie: 'Cachorro', raca: 'SRD', status: 'Perdido', idade: '3 anos', sexo: 'Macho', porte: 'Pequeno', cor: 'Caramelo', local: 'Vila Nova', obs: 'Visto pela última vez perto da padaria central. Ele atende pelo nome.', foto: '/assets/caramelo.jpg' },
     'fofinho': { nome: '', especie: 'Cachorro', raca: 'Golden retriever', status: 'Encontrado', idade: 'Aprox. 2 anos', sexo: 'Fêmea', porte: 'Grande', cor: 'Dourado claro', local: 'Bairro: Protestantes', obs: 'Encontrado dentro da Fatec Votorantim, dócil e com coleira', foto: '/assets/Fofinho.jpg' },

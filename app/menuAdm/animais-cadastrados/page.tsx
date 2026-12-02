@@ -38,7 +38,7 @@ export default function AnimaisCadastrados() {
   const dadosAnimais = [
     { id: 'tuca1', status: 'encontrado', especie: 'gato', nome: null, foto: '/assets/tucafoto.jpg' },
     { id: 'chico1', status: 'perdido', especie: 'cachorro', nome: 'Chico', foto: '/assets/chicopenicofoto.jpeg' },
-    { id: 'theo', status: 'perdido', especie: 'gato', nome: 'Theo', foto: '/assets/theo.jpg' },
+    { id: 'theo', status: 'perdido', especie: 'gato', nome: 'Theo', foto: '/assets/Theo.jpg' },
     { id: 'gato-laranja', status: 'encontrado', especie: 'gato', nome: null, foto: '/assets/laranjinha.jpg' },
     { id: 'caramelo', status: 'perdido', especie: 'cachorro', nome: 'Caramelo', foto: '/assets/caramelo.jpg' },
     { id: 'fofinho', status: 'encontrado', especie: 'cachorro', nome: null, foto: '/assets/Fofinho.jpg' },
