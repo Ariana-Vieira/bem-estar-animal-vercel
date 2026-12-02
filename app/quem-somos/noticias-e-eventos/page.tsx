@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { CustomPaginaServico } from '@/componentes/CustomPaginaServico/CustomPaginaServico'
 import { Destaque, LinkAcao, Texto } from '@/componentes/CustomPaginaServico/CustomConteudoServico'
+import { CustomListaNoticias } from '@/componentes/CustomListaNoticias/CustomListaNoticias'
 
 export const metadata: Metadata = { title: 'Notícias e Eventos | Bem-Estar Animal' }
 
@@ -14,31 +15,36 @@ export default function Page() {
                     titulo: 'Últimas notícias',
                     larga: true,
                     conteudo: (
-                        <>
-                            <Destaque src="/caseSucesso.png" alt="Adoção de sucesso" titulo="Mais uma adoção de sucesso">
-                                <Texto>
-                                    Max, um vira-lata cheio de energia, esperou meses por uma família no canil municipal.
-                                    Tudo mudou quando Rafael o conheceu pela Meetin&apos;Pet — foi amor à primeira vista!
-                                    Hoje, Max vive cercado de carinho, brincadeiras e muito afeto. &quot;Ele trouxe alegria
-                                    pra nossa casa&quot;, conta Rafael. Histórias como essa mostram que adotar é transformar vidas.
-                                </Texto>
-                            </Destaque>
-                            <Destaque src="/diaDePasseio.png" alt="Dia de passeio" titulo="Dia de passeio, carinho em forma de caminhada">
-                                <Texto>
-                                    Nem todo mundo pode adotar, mas todo mundo pode fazer um animal feliz. No Dia de
-                                    Passeio, você pode levar um cão do abrigo para caminhar, oferecendo atenção e alegria
-                                    por algumas horas. Uma simples caminhada faz toda a diferença para os animais e para
-                                    o coração de quem participa.
-                                </Texto>
-                            </Destaque>
-                            <Destaque src="/larTemporario.png" alt="Lar temporário" titulo="Lar temporário, você também pode!">
-                                <Texto>
-                                    Você não precisa adotar para ajudar. Ao oferecer um lar temporário, você abriga um cão
-                                    ou gato até que ele encontre uma família definitiva. Um pouco de espaço e carinho podem
-                                    mudar um destino.
-                                </Texto>
-                            </Destaque>
-                        </>
+                        // notícias cadastradas no Admin; sem nenhuma (ou sem servidor), aparecem as de sempre
+                        <CustomListaNoticias
+                            fallback={
+                                <>
+                                    <Destaque src="/caseSucesso.png" alt="Adoção de sucesso" titulo="Mais uma adoção de sucesso">
+                                        <Texto>
+                                            Max, um vira-lata cheio de energia, esperou meses por uma família no canil municipal.
+                                            Tudo mudou quando Rafael o conheceu pela Meetin&apos;Pet — foi amor à primeira vista!
+                                            Hoje, Max vive cercado de carinho, brincadeiras e muito afeto. &quot;Ele trouxe alegria
+                                            pra nossa casa&quot;, conta Rafael. Histórias como essa mostram que adotar é transformar vidas.
+                                        </Texto>
+                                    </Destaque>
+                                    <Destaque src="/diaDePasseio.png" alt="Dia de passeio" titulo="Dia de passeio, carinho em forma de caminhada">
+                                        <Texto>
+                                            Nem todo mundo pode adotar, mas todo mundo pode fazer um animal feliz. No Dia de
+                                            Passeio, você pode levar um cão do abrigo para caminhar, oferecendo atenção e alegria
+                                            por algumas horas. Uma simples caminhada faz toda a diferença para os animais e para
+                                            o coração de quem participa.
+                                        </Texto>
+                                    </Destaque>
+                                    <Destaque src="/larTemporario.png" alt="Lar temporário" titulo="Lar temporário, você também pode!">
+                                        <Texto>
+                                            Você não precisa adotar para ajudar. Ao oferecer um lar temporário, você abriga um cão
+                                            ou gato até que ele encontre uma família definitiva. Um pouco de espaço e carinho podem
+                                            mudar um destino.
+                                        </Texto>
+                                    </Destaque>
+                                </>
+                            }
+                        />
                     ),
                 },
                 {
