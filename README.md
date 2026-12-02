@@ -109,13 +109,6 @@ Em produção, o front-end usa a API hospedada na Vercel, pelo endereço definid
 | PUT | `/usuarios/:id` | Atualiza um usuário |
 | DELETE | `/usuarios/:id` | Remove um usuário |
 | POST | `/login` | Login |
-| POST | `/racao/agendarDoacao` | Agenda uma doação de ração ou petisco |
-| POST | `/racao/agendarRetirada` | Agenda uma retirada de ração ou petisco |
-| GET | `/racao/doacao` | Histórico de doações agendadas |
-| GET | `/racao/retirada` | Histórico de retiradas agendadas |
-| POST | `/racao/cadastrarPet` | Cadastra o pet de quem retira ração (com foto) |
-| GET | `/racao/admin/donatarios` | Donatários e os seus pets (área Banco de Ração) |
-| GET | `/racao/admin/doadores` | Doadores e o histórico de doações (área Banco de Ração) |
 
 A lista completa, com os campos de cada rota e a opção de testar, está na documentação Swagger: https://bem-estar-animal-api.vercel.app/docs
 
