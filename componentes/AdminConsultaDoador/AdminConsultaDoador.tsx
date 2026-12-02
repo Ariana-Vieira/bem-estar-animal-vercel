@@ -1,47 +1,32 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./AdminConsultaDoador.module.css";
 import { IAdminDoador } from "../../interfaces/adminDoador.interface";
-
-const mockDoadores: IAdminDoador[] = [
-    {
-        id: 1,
-        nome: "João Pereira",
-        cpfCnpj: "987.654.321-00",
-        telefone: "(15) 98888-0002",
-        endereco: "Av. Principal, 456 — Votorantim/SP",
-        historicoDoacoes: [
-            { id: 1, tipo: "Ração de Cachorro", quantidade: 10, data: "2026-03-10" },
-            { id: 2, tipo: "Ração de Gato", quantidade: 5, data: "2026-04-22" },
-        ],
-    },
-    {
-        id: 2,
-        nome: "Empresa XYZ Ltda",
-        cpfCnpj: "12.345.678/0001-99",
-        telefone: "(15) 3333-0010",
-        endereco: "Rua Industrial, 100 — Votorantim/SP",
-        historicoDoacoes: [
-            { id: 3, tipo: "Ração de Cachorro", quantidade: 50, data: "2026-05-01" },
-        ],
-    },
-    {
-        id: 3,
-        nome: "Carla Souza",
-        cpfCnpj: "222.333.444-55",
-        telefone: "(15) 96666-0004",
-        endereco: "Rua das Palmeiras, 321 — Votorantim/SP",
-        historicoDoacoes: [],
-    },
-];
+import { listarDoadores } from "../../services/doadores.service";
+import { formatarData } from "../../utils/dateUtils";
+import { somenteDigitos } from "../../utils/textoUtils";
+import { X } from "lucide-react";
 
 export function AdminConsultaDoador() {
     const [busca, setBusca] = useState("");
     const [selecionado, setSelecionado] = useState<IAdminDoador | null>(null);
+    const [doadores, setDoadores] = useState<IAdminDoador[]>([]);
 
-    const lista = mockDoadores.filter(d =>
-        d.nome.toLowerCase().includes(busca.toLowerCase()) ||
-        d.cpfCnpj.includes(busca)
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
+
+    useEffect(() => {
+        listarDoadores()
+            .then(setDoadores)
+            .catch((e: Error) => setErro(e.message))
+            .finally(() => setCarregando(false));
+    }, []);
+
+    // Nome, ou CPF/CNPJ com ou sem pontuação
+    const digitos = somenteDigitos(busca);
+    const lista = doadores.filter(d =>
+        d.nome.toLowerCase().includes(busca.trim().toLowerCase()) ||
+        (digitos.length > 0 && somenteDigitos(d.cpfCnpj).includes(digitos))
     );
 
     function fecharModal() {
@@ -76,8 +61,8 @@ export function AdminConsultaDoador() {
                     ))}
                     {lista.length === 0 && (
                         <tr>
-                            <td colSpan={3} className={styles.semResultados}>
-                                Nenhum doador encontrado.
+                            <td colSpan={3} className={erro ? styles.erroCarregar : styles.semResultados}>
+                                {carregando ? "Carregando…" : erro || "Nenhum doador encontrado."}
                             </td>
                         </tr>
                     )}
@@ -89,7 +74,7 @@ export function AdminConsultaDoador() {
                     <div className={styles.modal} onClick={e => e.stopPropagation()}>
                         <div className={styles.modalHeader}>
                             <h2>Dados do Doador</h2>
-                            <button type="button" className={styles.btnFechar} onClick={fecharModal}>✕</button>
+                            <button type="button" className={styles.btnFechar} onClick={fecharModal} aria-label="Fechar"><X size={20} /></button>
                         </div>
 
                         <div className={styles.modalBody}>
@@ -126,7 +111,7 @@ export function AdminConsultaDoador() {
                                                 <tr key={h.id}>
                                                     <td>{h.tipo}</td>
                                                     <td>{h.quantidade}</td>
-                                                    <td>{new Date(h.data).toLocaleDateString("pt-BR")}</td>
+                                                    <td>{formatarData(h.data)}</td>
                                                 </tr>
                                             ))}
                                         </tbody>

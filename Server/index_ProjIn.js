@@ -1327,6 +1327,11 @@ app.delete("/banners/:id", async (req, resp) => {
     }
 });
 
+//========== BANCO DE RAÇÃO ===============================================
+// Rotas do site de ração e da área /AdminRacao: ver rotasRacao.js (tabelas
+// RACAO_*, criadas por estruturabanco/CRIAR_RACAO.sql).
+app.use("/racao", require("./rotasRacao")({ conectar, sql, upload, salvarFoto }));
+
 //========== NOTICIAS =====================================================
 // Mesmo esquema dos banners: dados em FormData, imagem no campo "imagem" (vai
 // para o Vercel Blob pela salvarFoto) e, na tabela NOTICIA (criada por

@@ -44,7 +44,8 @@ export default function RootLayout({ children }: Props) {
             <link rel="preconnect" href="https://fonts.gstatic.com" />
             <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
       </head>
-      <body>
+      {/* suppressHydrationWarning: extensões do navegador (ex.: ColorZilla) acrescentam atributos ao <body> e o Next avisaria de uma diferença */}
+      <body suppressHydrationWarning>
         {children}
         <VLibrasWidget />
         <CustomFiltroDaltonismo />

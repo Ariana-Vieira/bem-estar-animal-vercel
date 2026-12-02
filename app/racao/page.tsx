@@ -28,7 +28,7 @@ export default function Home() {
     const Cards: IHomeCard[] = [
         {
             id: 1,
-            image: "https://www.pedigree.com.br/sites/g/files/fnmzdf2401/files/2024-06/desenvolvimento-dos-filhotes-pedigree-04.jpg",
+            image: "/cao-filhote.jpg",
             title: "Cão Filhote",
             link: "../CatalagoRacao",
             alt: "Cachorro Filhote",

@@ -1,4 +1,5 @@
 import styles from "./CustomAgendarSelectInput.module.css";
+import { Field, ErrorMessage } from "formik";
 import { IAgendarSelectInput } from "@/interfaces/agendarSelectInput.interface";
 
 interface CustomAgendarSelectInputProps {
@@ -12,14 +13,13 @@ export const CustomAgendarSelectInput = (props: CustomAgendarSelectInputProps) =
     return(
         <>
             <label htmlFor={props.forId} className={styles.label} >{props.label}</label>
-            <select id={props.forId} name={props.name} className={styles.input} defaultValue="" required >
-                <option value="" disabled >Selecione</option>
-                {props.options.map((option) => {
-                    return(
+            <Field as="select" id={props.forId} name={props.name} className={styles.input} required >
+                    <option value="" disabled >Selecione</option>
+                    {props.options.map((option) => (
                         <option key={option.id} value={option.value} >{option.text}</option>
-                    )
-                })}
-            </select>
+                    ))}
+            </Field>
+            <ErrorMessage name={props.name} component="span" />
         </>
     )
 }

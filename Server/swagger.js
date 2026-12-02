@@ -84,7 +84,7 @@ module.exports = {
     ],
     tags: [
         { name: "Animais" }, { name: "Vacinas" }, { name: "Banners" },
-        { name: "Notícias" }, { name: "Usuários" }
+        { name: "Notícias" }, { name: "Usuários" }, { name: "Banco de Ração" }
     ],
     paths: {
         // ---------- ANIMAIS ----------
@@ -182,6 +182,47 @@ module.exports = {
         },
         "/noticias/{id}/ativo": {
             put: { tags: ["Notícias"], summary: "Liga ou desliga uma notícia", parameters: [idNaUrl("da notícia")], requestBody: ativoNoCorpo, responses: { 200: ok("Notícia atualizada"), 404: naoEncontrado, 500: erroServidor } }
+        },
+
+        // ---------- BANCO DE RAÇÃO ----------
+        "/racao/agendarDoacao": {
+            post: {
+                tags: ["Banco de Ração"], summary: "Agenda uma doação de ração ou petisco",
+                requestBody: corpoJson({ tipo: { ...texto, enum: ["racao", "petisco"] }, quantidade: numero, dataAgendada: data }, ["tipo", "quantidade", "dataAgendada"]),
+                responses: { 201: ok("{ MS: \"OK\", id }"), 400: ok("Dados inválidos"), 500: erroServidor }
+            }
+        },
+        "/racao/agendarRetirada": {
+            post: {
+                tags: ["Banco de Ração"], summary: "Agenda uma retirada de ração ou petisco",
+                requestBody: corpoJson({ tipo: { ...texto, enum: ["racao", "petisco"] }, porte: { ...texto, enum: ["pequeno", "medio", "grande"] }, dataAgendada: data }, ["tipo", "porte", "dataAgendada"]),
+                responses: { 201: ok("{ MS: \"OK\", id }"), 400: ok("Dados inválidos"), 500: erroServidor }
+            }
+        },
+        "/racao/doacao": {
+            get: { tags: ["Banco de Ração"], summary: "Histórico de doações agendadas", responses: { 200: ok("Lista de doações"), 500: erroServidor } }
+        },
+        "/racao/retirada": {
+            get: { tags: ["Banco de Ração"], summary: "Histórico de retiradas agendadas", responses: { 200: ok("Lista de retiradas"), 500: erroServidor } }
+        },
+        "/racao/cadastrarPet": {
+            post: {
+                tags: ["Banco de Ração"], summary: "Cadastra o pet de quem retira ração (com foto opcional)",
+                requestBody: corpoFormulario({
+                    nome: texto, idade: texto, porte: texto,
+                    especie: { ...texto, enum: ["felino", "canino"] }, sexo: { ...texto, enum: ["macho", "femea"] },
+                    castrado: { ...texto, enum: ["sim", "nao"] }, microchipado: { ...texto, enum: ["sim", "nao"] },
+                    microchipado_detalhe: { ...texto, description: "Número do microchip" },
+                    foto: { ...arquivo, description: "Foto do pet" }
+                }, ["nome"]),
+                responses: { 201: ok("Animal cadastrado"), 400: ok("Dados inválidos"), 500: erroServidor }
+            }
+        },
+        "/racao/admin/donatarios": {
+            get: { tags: ["Banco de Ração"], summary: "Donatários (usuários com CadÚnico) e os seus pets", responses: { 200: ok("Lista de donatários"), 500: erroServidor } }
+        },
+        "/racao/admin/doadores": {
+            get: { tags: ["Banco de Ração"], summary: "Doadores e o histórico de doações", responses: { 200: ok("Lista de doadores"), 500: erroServidor } }
         },
 
         // ---------- USUÁRIOS ----------

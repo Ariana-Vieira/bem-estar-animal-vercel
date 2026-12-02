@@ -1,4 +1,5 @@
 import styles from "./CustomAgendarDateInput.module.css";
+import { Field, ErrorMessage } from "formik";
 import { getTodayDate } from "@/utils/dateUtils";
 
 interface CustomAgendarDateInputProps {
@@ -13,7 +14,17 @@ export const CustomAgendarDateInput = (props: CustomAgendarDateInputProps) => {
     return(
         <>
             <label htmlFor={props.forId} className={styles.label} >{props.label}</label>
-            <input type="date" id={props.forId} name={props.name} min={today} required className={styles.input} />
+            
+            <Field 
+                type="date" 
+                id={props.forId} 
+                name={props.name} 
+                min={today} 
+                required 
+                className={styles.input} 
+            />
+
+            <ErrorMessage name={props.name} component="span " />
         </>
     )
 }

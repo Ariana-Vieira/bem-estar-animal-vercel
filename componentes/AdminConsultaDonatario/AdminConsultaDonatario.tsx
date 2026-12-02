@@ -1,47 +1,31 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./AdminConsultaDonatario.module.css";
 import { IAdminDonatario } from "../../interfaces/adminDonatario.interface";
-
-const mockDonatarios: IAdminDonatario[] = [
-    {
-        id: 1,
-        nome: "Maria Silva",
-        cpf: "123.456.789-00",
-        telefone: "(15) 99999-0001",
-        endereco: "Rua das Flores, 123 — Votorantim/SP",
-        pets: [
-            { id: 1, nome: "Rex", especie: "Cachorro" },
-            { id: 2, nome: "Mimi", especie: "Gato" },
-        ],
-    },
-    {
-        id: 2,
-        nome: "João Pereira",
-        cpf: "987.654.321-00",
-        telefone: "(15) 98888-0002",
-        endereco: "Av. Brasil, 456 — Votorantim/SP",
-        pets: [
-            { id: 3, nome: "Bolinha", especie: "Cachorro" },
-        ],
-    },
-    {
-        id: 3,
-        nome: "Ana Costa",
-        cpf: "111.222.333-44",
-        telefone: "(15) 97777-0003",
-        endereco: "Rua das Acácias, 789 — Votorantim/SP",
-        pets: [],
-    },
-];
+import { listarDonatarios } from "../../services/donatarios.service";
+import { somenteDigitos } from "../../utils/textoUtils";
+import { X } from "lucide-react";
 
 export function AdminConsultaDonatario() {
     const [busca, setBusca] = useState("");
     const [selecionado, setSelecionado] = useState<IAdminDonatario | null>(null);
+    const [donatarios, setDonatarios] = useState<IAdminDonatario[]>([]);
 
-    const lista = mockDonatarios.filter(d =>
-        d.nome.toLowerCase().includes(busca.toLowerCase()) ||
-        d.cpf.includes(busca)
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
+
+    useEffect(() => {
+        listarDonatarios()
+            .then(setDonatarios)
+            .catch((e: Error) => setErro(e.message))
+            .finally(() => setCarregando(false));
+    }, []);
+
+    // Nome, ou CPF com ou sem pontuação
+    const digitos = somenteDigitos(busca);
+    const lista = donatarios.filter(d =>
+        d.nome.toLowerCase().includes(busca.trim().toLowerCase()) ||
+        (digitos.length > 0 && somenteDigitos(d.cpf).includes(digitos))
     );
 
     function fecharModal() {
@@ -76,8 +60,8 @@ export function AdminConsultaDonatario() {
                     ))}
                     {lista.length === 0 && (
                         <tr>
-                            <td colSpan={3} className={styles.semResultados}>
-                                Nenhum donatário encontrado.
+                            <td colSpan={3} className={erro ? styles.erroCarregar : styles.semResultados}>
+                                {carregando ? "Carregando…" : erro || "Nenhum donatário encontrado."}
                             </td>
                         </tr>
                     )}
@@ -89,7 +73,7 @@ export function AdminConsultaDonatario() {
                     <div className={styles.modal} onClick={e => e.stopPropagation()}>
                         <div className={styles.modalHeader}>
                             <h2>Dados do Donatário</h2>
-                            <button type="button" className={styles.btnFechar} onClick={fecharModal}>✕</button>
+                            <button type="button" className={styles.btnFechar} onClick={fecharModal} aria-label="Fechar"><X size={20} /></button>
                         </div>
 
                         <div className={styles.modalBody}>

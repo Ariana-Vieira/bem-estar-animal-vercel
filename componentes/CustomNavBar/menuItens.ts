@@ -97,6 +97,7 @@ export const categoriasAdmin: MenuCategoria[] = [
     { rotulo: 'Saída de Animais', href: '/Admin/saida-animais' },
     { rotulo: 'Adotantes', href: '/Admin/adotantes' },
     { rotulo: 'Adestradores', href: '/Admin/adestradores' },
+    { rotulo: 'Banco de Ração', href: '/AdminRacao/DashboardAdmin' },
     {
         rotulo: 'Solicitações',
         itens: [
